@@ -2,8 +2,6 @@
 
 #include "../motor_link.hpp"
 
-#include <optional>
-
 template <typename MotorLinkType, std::size_t Size>
 class MotionController {
 
@@ -45,7 +43,7 @@ public:
 public:
     MotionController(std::array<MotorLink<MotorLinkType>, Size> motor_links, MovementParameters default_movement_parameters);
 
-    void move(float target_distance, std::optional<MovementParameters> movement_parameters = std::nullopt);
+    void move(float target_distance, MovementParameters movement_parameters);
 
 };
 
