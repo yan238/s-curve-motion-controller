@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../motor_link.hpp"
+#include "../motor_link.h"
 
 template <typename MotorLinkType, std::size_t Size>
 class MotionController {
