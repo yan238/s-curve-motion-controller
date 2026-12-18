@@ -54,3 +54,7 @@ public:
 #include "setup.tpp"
 #include "calculations.tpp"
 #include "move.tpp"
+
+#undef MOTION_CONTROLLER_TEMPLATE
+#undef MOTION_CONTROLLER
+#undef MOTOR_LINK
