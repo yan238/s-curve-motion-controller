@@ -6,8 +6,8 @@ inline float sq(float x) {return x * x;}
 inline float cb(float x) {return x * x * x;}
 inline float qd(float x) {return x * x * x * x;}
 
-template<typename MotorLinkType, std::size_t Size>
-typename MotionController<MotorLinkType, Size>::MotionTimings MotionController<MotorLinkType, Size>::get_motion_timings(float target_dist, MovementParameters movement_parameters) {
+MOTION_CONTROLLER_TEMPLATE
+typename MOTION_CONTROLLER::MotionTimings MOTION_CONTROLLER::get_motion_timings(float target_dist, MovementParameters movement_parameters) {
     MotionTimings motion_timings;
 
     float
@@ -46,17 +46,22 @@ typename MotionController<MotorLinkType, Size>::MotionTimings MotionController<M
     return motion_timings;
 }
 
-template<typename MotorLinkType, std::size_t Size>
-float MotionController<MotorLinkType, Size>::get_v_at_t(Phase p, float t) {
+MOTION_CONTROLLER_TEMPLATE
+std::array<typename MOTION_CONTROLLER::Phase, 7> MOTION_CONTROLLER::get_phases(MovementParameters movement_parameters, MotionTimings motion_timings) {
+    
+}
+
+MOTION_CONTROLLER_TEMPLATE
+float MOTION_CONTROLLER::get_v_at_t(Phase p, float t) {
     return p.v0 + (p.a0 * t) + (p.j * sq(t) * 0.5);
 }
 
-template<typename MotorLinkType, std::size_t Size>
-float MotionController<MotorLinkType, Size>::get_s_at_t(Phase p, float t) {
+MOTION_CONTROLLER_TEMPLATE
+float MOTION_CONTROLLER::get_s_at_t(Phase p, float t) {
     return p.s0 + (p.v0 * t) + (p.a0 * sq(t) * 0.5) + (p.j * cb(t) * (1.f / 6.f));
 }
 
-template<typename MotorLinkType, std::size_t Size>
-float MotionController<MotorLinkType, Size>::get_t_at_s(float s, float s0, float v0, float a0, float j) {
+MOTION_CONTROLLER_TEMPLATE
+float MOTION_CONTROLLER::get_t_at_s(float s, float s0, float v0, float a0, float j) {
 
 }

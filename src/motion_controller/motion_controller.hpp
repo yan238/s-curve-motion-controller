@@ -2,13 +2,17 @@
 
 #include "../motor_link/motor_link.hpp"
 
-template <typename MotorLinkType, std::size_t Size>
+#define MOTION_CONTROLLER_TEMPLATE template<typename MotorLinkType, std::size_t Size>
+#define MOTION_CONTROLLER MotionController<MotorLinkType, Size>
+#define MOTOR_LINK MotorLink<MotorLinkType, Size>
+
+MOTION_CONTROLLER_TEMPLATE
 class MotionController {
 
 // private:
 public:
 
-    MotorLink<MotorLinkType, Size> motors;
+    MOTOR_LINK motors;
 
     struct MovementParameters {
         float v_max;
@@ -41,7 +45,7 @@ public:
     static float get_t_at_s(float s, float s0, float v0, float a0, float j);
 
 public:
-    MotionController(MotorLink<MotorLinkType, Size> motors, MovementParameters default_movement_parameters);
+    MotionController(MOTOR_LINK motors, MovementParameters default_movement_parameters);
 
     void move(float target_distance, MovementParameters movement_parameters);
 
