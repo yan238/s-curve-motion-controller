@@ -33,7 +33,7 @@ public:
         return std::invoke(get_encoder_count_func, instances[i].get());
     }
 
-    void reset_encoder(int i) {
+    void reset_encoder_count(int i) {
         std::invoke(reset_encoder_func, instances[i].get());
     }
 
