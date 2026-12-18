@@ -25,6 +25,7 @@ public:
         float ramp;
         float const_accel;
         float cruise;
+        float total;
     };
 
     static MotionTimings get_motion_timings(float target_dist, MovementParameters movement_parameters);
@@ -34,9 +35,11 @@ public:
         float v0;
         float a0;
         float j;
-        float duration;
+        float start_time;
     };
+    constexpr static std::array<int, 7> jerk_phases = {1, 0, -1, 0, -1, 0, 1};
 
+    static float get_a_at_t(Phase p, float t);
     static float get_v_at_t(Phase p, float t);
     static float get_s_at_t(Phase p, float t);
 

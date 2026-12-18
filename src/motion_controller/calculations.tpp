@@ -43,21 +43,41 @@ typename MOTION_CONTROLLER::MotionTimings MOTION_CONTROLLER::get_motion_timings(
 
     }
 
+    motion_timings.total = (4 * motion_timings.ramp) + (2 * motion_timings.const_accel) + motion_timings.cruise;
     return motion_timings;
 }
 
 MOTION_CONTROLLER_TEMPLATE
 std::array<typename MOTION_CONTROLLER::Phase, 7> MOTION_CONTROLLER::get_phases(MovementParameters movement_parameters, MotionTimings motion_timings) {
-    
+    constexpr std::array<float, 7> time_phases = {motion_timings.ramp, motion_timings.const_accel, motion_timings.ramp, motion_timings.cruise, motion_timings.ramp, motion_timings.const_accel, motion_timings.ramp};
+    std::array<Phase, 7> phases = {{0, 0, 0, jerk_phases[0] * movement_parameters.j, 0}};
+
+    for (int i = 1; i < 7; ++i) {
+        phases[i].start_time = phases[i - 1].start_time + time_phases[i - 1];
+
+        phases[i].s0 = get_s_at_t(phases[i], phases[i].start_time);
+        phases[i].v0 = get_v_at_t(phases[i], phases[i].start_time);
+        phases[i].a0 = get_a_at_t(phases[i], phases[i].start_time);
+    }
+
+    return phases;
+}
+
+MOTION_CONTROLLER_TEMPLATE
+float MOTION_CONTROLLER::get_a_at_t(Phase p, float t) {
+    t = t - p.start_time;
+    return p.a0 + (p.j * t);
 }
 
 MOTION_CONTROLLER_TEMPLATE
 float MOTION_CONTROLLER::get_v_at_t(Phase p, float t) {
+    t = t - p.start_time;
     return p.v0 + (p.a0 * t) + (p.j * sq(t) * 0.5);
 }
 
 MOTION_CONTROLLER_TEMPLATE
 float MOTION_CONTROLLER::get_s_at_t(Phase p, float t) {
+    t = t - p.start_time;
     return p.s0 + (p.v0 * t) + (p.a0 * sq(t) * 0.5) + (p.j * cb(t) * (1.f / 6.f));
 }
 
