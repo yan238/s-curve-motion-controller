@@ -48,17 +48,19 @@ void MotionController::set_motion_timings() {
 }
 
 void MotionController::set_phases() {
-    phases[0] = {0, 0, 0, jerk_phases[0] * movement_parameters.j, 0};
+    phases[0] = {0, 0, 0, jerk_phases[0] * movement_parameters.j, 0, };
 
     for (int i = 1; i < 7; ++i) {
+        Phase& phase = phases[i];
         Phase& last_phase = phases[i - 1];
+
         phases[i].start_time = last_phase.start_time + time_phases[i - 1];
         last_phase.end_time = phases[i].start_time;
 
-        phases[i].s0 = get_s_at_t_phase(i - 1, phases[i].start_time);
-        phases[i].v0 = get_v_at_t_phase(i - 1, phases[i].start_time);
-        phases[i].a0 = get_a_at_t_phase(i - 1, phases[i].start_time);
-        phases[i].j = jerk_phases[i] * movement_parameters.j;
+        phase.s0 = get_s_at_t_phase(i - 1, phase.start_time);
+        phase.v0 = get_v_at_t_phase(i - 1, phase.start_time);
+        phase.a0 = get_a_at_t_phase(i - 1, phase.start_time);
+        phase.j = jerk_phases[i] * movement_parameters.j;
     }
     phases[6].end_time = motion_timings.total;
 }
@@ -72,13 +74,13 @@ float MotionController::get_a_at_t_phase(int i, float t) {
 float MotionController::get_v_at_t_phase(int i, float t) {
     const Phase& p = phases[i];
     t = t - p.start_time;
-    return p.v0 + (p.a0 * t) + (p.j * sq(t) * 0.5);
+    return p.v0 + (p.a0 * t) + (p.j * sq(t) * 0.5f);
 }
 
 float MotionController::get_s_at_t_phase(int i, float t) {
     const Phase& p = phases[i];
     t = t - p.start_time;
-    return p.s0 + (p.v0 * t) + (p.a0 * sq(t) * 0.5) + (p.j * cb(t) * (1.f / 6.f));
+    return p.s0 + (p.v0 * t) + (p.a0 * sq(t) * 0.5f) + (p.j * cb(t) * (1.f / 6.f));
 }
 
 int MotionController::get_phase(float t) {
