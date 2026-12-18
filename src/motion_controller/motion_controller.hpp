@@ -8,7 +8,7 @@ class MotionController {
 // private:
 public:
 
-    std::array<MotorLink<MotorLinkType>, Size> motor_links;
+    MotorLink<MotorLinkType, Size> motors;
 
     struct MovementParameters {
         float v_max;
@@ -41,7 +41,7 @@ public:
     static float get_t_at_s(float s, float s0, float v0, float a0, float j);
 
 public:
-    MotionController(std::array<MotorLink<MotorLinkType>, Size> motor_links, MovementParameters default_movement_parameters);
+    MotionController(MotorLink<MotorLinkType, Size> motors, MovementParameters default_movement_parameters);
 
     void move(float target_distance, MovementParameters movement_parameters);
 
