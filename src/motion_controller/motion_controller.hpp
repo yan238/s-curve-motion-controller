@@ -2,24 +2,16 @@
 
 #include "../motor_link/motor_controller.hpp"
 
-#define MOTION_CONTROLLER_TEMPLATE template<typename T, std::size_t N>
-#define MOTION_CONTROLLER MotionController<T, N>
-#define MOTOR_CONTROLLER MotorController<T, N>
-
-MOTION_CONTROLLER_TEMPLATE
 class MotionController {
 
 // private:
 public:
 
-    MOTOR_CONTROLLER motors;
-
     struct MovementParameters {
         float v_max;
         float a_max;
         float j;
-    } default_movement_parameters;
-    MovementParameters& dmp = default_movement_parameters;
+    };
 
     struct MotionTimings {
         float ramp;
@@ -57,16 +49,7 @@ public:
     static float get_t_at_s(float s, float s0, float v0, float a0, float j);
 
 public:
-    MotionController(MOTOR_CONTROLLER motors, MovementParameters default_movement_parameters);
 
     void move(float target_distance, MovementParameters movement_parameters);
 
 };
-
-#include "setup.tpp"
-#include "calculations.tpp"
-#include "move.tpp"
-
-#undef MOTION_CONTROLLER_TEMPLATE
-#undef MOTION_CONTROLLER
-#undef MOTOR_CONTROLLER

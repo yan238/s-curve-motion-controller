@@ -1,7 +1,8 @@
 #pragma once
 
-MOTION_CONTROLLER_TEMPLATE
-void MOTION_CONTROLLER::move(float target_distance, MovementParameters movement_parameters) {
+#include "motion_controller.hpp"
+
+void MotionController::move(float target_distance, MovementParameters movement_parameters) {
     MotionTimings motion_timings = get_motion_timings(target_distance, movement_parameters);
     Phases phases = get_phases(movement_parameters, motion_timings);
 }

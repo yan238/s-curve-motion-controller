@@ -1,13 +1,15 @@
 #pragma once
 
+#include "motion_controller.hpp"
+
 #include <complex>
 
 inline float sq(float x) {return x * x;}
 inline float cb(float x) {return x * x * x;}
 inline float qd(float x) {return x * x * x * x;}
 
-MOTION_CONTROLLER_TEMPLATE
-typename MOTION_CONTROLLER::MotionTimings MOTION_CONTROLLER::get_motion_timings(float target_dist, MovementParameters movement_parameters) {
+
+MotionController::MotionTimings MotionController::get_motion_timings(float target_dist, MovementParameters movement_parameters) {
     MotionTimings motion_timings;
 
     float
@@ -47,8 +49,7 @@ typename MOTION_CONTROLLER::MotionTimings MOTION_CONTROLLER::get_motion_timings(
     return motion_timings;
 }
 
-MOTION_CONTROLLER_TEMPLATE
-std::array<typename MOTION_CONTROLLER::Phase, 7> MOTION_CONTROLLER::get_phases(MovementParameters movement_parameters, MotionTimings motion_timings) {
+std::array<MotionController::Phase, 7> MotionController::get_phases(MovementParameters movement_parameters, MotionTimings motion_timings) {
     std::array<float, 7> time_phases = {motion_timings.ramp, motion_timings.const_accel, motion_timings.ramp, motion_timings.cruise, motion_timings.ramp, motion_timings.const_accel, motion_timings.ramp};
     Phases phases = {{0, 0, 0, jerk_phases[0] * movement_parameters.j, 0}};
 
@@ -67,26 +68,22 @@ std::array<typename MOTION_CONTROLLER::Phase, 7> MOTION_CONTROLLER::get_phases(M
     return phases;
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_a_at_t_phase(Phase p, float t) {
+float MotionController::get_a_at_t_phase(Phase p, float t) {
     t = t - p.start_time;
     return p.a0 + (p.j * t);
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_v_at_t_phase(Phase p, float t) {
+float MotionController::get_v_at_t_phase(Phase p, float t) {
     t = t - p.start_time;
     return p.v0 + (p.a0 * t) + (p.j * sq(t) * 0.5);
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_s_at_t_phase(Phase p, float t) {
+float MotionController::get_s_at_t_phase(Phase p, float t) {
     t = t - p.start_time;
     return p.s0 + (p.v0 * t) + (p.a0 * sq(t) * 0.5) + (p.j * cb(t) * (1.f / 6.f));
 }
 
-MOTION_CONTROLLER_TEMPLATE
-int MOTION_CONTROLLER::get_phase(Phases ps, float t) {
+int MotionController::get_phase(Phases ps, float t) {
     for (int i = 0; i < 7; ++i) {
         if (t < ps[i].end_time) {
             return i;
@@ -95,22 +92,18 @@ int MOTION_CONTROLLER::get_phase(Phases ps, float t) {
     return 7;
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_a_at_t(Phases ps, float t) {
+float MotionController::get_a_at_t(Phases ps, float t) {
     return get_a_at_t_phase(ps[get_phase(ps, t)], t);
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_v_at_t(Phases ps, float t) {
+float MotionController::get_v_at_t(Phases ps, float t) {
     return get_v_at_t_phase(ps[get_phase(ps, t)], t);
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_s_at_t(Phases ps, float t) {
+float MotionController::get_s_at_t(Phases ps, float t) {
     return get_s_at_t_phase(ps[get_phase(ps, t)], t);
 }
 
-MOTION_CONTROLLER_TEMPLATE
-float MOTION_CONTROLLER::get_t_at_s(float s, float s0, float v0, float a0, float j) {
+float MotionController::get_t_at_s(float s, float s0, float v0, float a0, float j) {
 
 }
