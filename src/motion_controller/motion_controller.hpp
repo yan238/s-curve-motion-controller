@@ -8,19 +8,21 @@ class MotionController {
 public:
 
     struct MovementParameters {
+        float target_dist;
         float v_max;
         float a_max;
         float j;
-    };
+    } movement_parameters;
 
     struct MotionTimings {
         float ramp;
         float const_accel;
         float cruise;
         float total;
-    };
+    } motion_timings;
+    std::array<std::reference_wrapper<float>, 7> time_phases = {motion_timings.ramp, motion_timings.const_accel, motion_timings.ramp, motion_timings.cruise, motion_timings.ramp, motion_timings.const_accel, motion_timings.ramp};
 
-    static MotionTimings get_motion_timings(float target_dist, MovementParameters movement_parameters);
+    void set_motion_timings();
 
     struct Phase {
         float s0;
@@ -30,26 +32,25 @@ public:
         float start_time;
         float end_time;
     };
-    using Phases = std::array<Phase, 7>;
 
     constexpr static std::array<int, 7> jerk_phases = {1, 0, -1, 0, -1, 0, 1};
 
-    static float get_a_at_t_phase(Phase p, float t);
-    static float get_v_at_t_phase(Phase p, float t);
-    static float get_s_at_t_phase(Phase p, float t);
+    float get_a_at_t_phase(int i, float t);
+    float get_v_at_t_phase(int i, float t);
+    float get_s_at_t_phase(int i, float t);
 
-    static Phases get_phases(MovementParameters movement_parameters, MotionTimings motion_timings);
+    std::array<Phase, 7> phases;
+    void set_phases();
 
-    static int get_phase(Phases ps, float t);
+    int get_phase(float t);
 
-    static float get_a_at_t(Phases ps, float t);
-    static float get_v_at_t(Phases ps, float t);
-    static float get_s_at_t(Phases ps, float t);
+    float get_a_at_t(float t);
+    float get_v_at_t(float t);
+    float get_s_at_t(float t);
 
-    static float get_t_at_s(float s, float s0, float v0, float a0, float j);
+    float get_t_at_s(float t);
 
 public:
-
-    void move(float target_distance, MovementParameters movement_parameters);
+    MotionController(MovementParameters movement_parameters);
 
 };

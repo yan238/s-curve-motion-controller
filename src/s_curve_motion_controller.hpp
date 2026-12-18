@@ -5,11 +5,11 @@
 #endif
 #include "motion_controller/motion_controller.hpp"
 
-template <typename T, std::size_t N>
+template <typename MotorType, std::size_t MotorCount>
 class SCurveMotionController {
 private:
 
-    MotorController<T, N> motors;
+    MotorController<MotorType, MotorCount> motors;
 
     MotionController::MovementParameters default_movement_parameters;
     MotionController::MovementParameters& dmp = default_movement_parameters;
