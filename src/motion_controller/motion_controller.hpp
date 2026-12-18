@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../motor_link/motor_controller.hpp"
+#include "../motor_controller/motor_controller.hpp"
 
 class MotionController {
 
