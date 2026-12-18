@@ -36,14 +36,23 @@ public:
         float a0;
         float j;
         float start_time;
+        float end_time;
     };
+    using Phases = std::array<Phase, 7>;
+
     constexpr static std::array<int, 7> jerk_phases = {1, 0, -1, 0, -1, 0, 1};
 
-    static float get_a_at_t(Phase p, float t);
-    static float get_v_at_t(Phase p, float t);
-    static float get_s_at_t(Phase p, float t);
+    static float get_a_at_t_phase(Phase p, float t);
+    static float get_v_at_t_phase(Phase p, float t);
+    static float get_s_at_t_phase(Phase p, float t);
 
-    static std::array<Phase, 7> get_phases(MovementParameters movement_parameters, MotionTimings motion_timings);
+    static Phases get_phases(MovementParameters movement_parameters, MotionTimings motion_timings);
+
+    static int get_phase(Phases ps, float t);
+
+    static float get_a_at_t(Phases ps, float t);
+    static float get_v_at_t(Phases ps, float t);
+    static float get_s_at_t(Phases ps, float t);
 
     static float get_t_at_s(float s, float s0, float v0, float a0, float j);
 
