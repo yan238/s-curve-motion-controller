@@ -3,7 +3,7 @@
 #include <functional>
 
 template <typename T, std::size_t N>
-class MotorLink {
+class MotorController {
 
 private:
 
@@ -23,7 +23,7 @@ private:
 
 public:
 
-    MotorLink(std::array<std::reference_wrapper<T>, N> instances, RunFunc run_func, GetEncoderCountFunc get_encoder_count_func, ResetEncoderFunc reset_encoder_func, BrakeFunc brake_func) : instances(instances), run_func(run_func), reset_encoder_func(reset_encoder_func), get_encoder_count_func(get_encoder_count_func), brake_func(brake_func) {}
+    MotorController(std::array<std::reference_wrapper<T>, N> instances, RunFunc run_func, GetEncoderCountFunc get_encoder_count_func, ResetEncoderFunc reset_encoder_func, BrakeFunc brake_func) : instances(instances), run_func(run_func), reset_encoder_func(reset_encoder_func), get_encoder_count_func(get_encoder_count_func), brake_func(brake_func) {}
 
     void run(int i, int power) {
         std::invoke(run_func, instances[i].get(), power);

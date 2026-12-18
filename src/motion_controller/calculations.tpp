@@ -18,7 +18,7 @@ typename MOTION_CONTROLLER::MotionTimings MOTION_CONTROLLER::get_motion_timings(
     float a_peak = std::min(a_max, std::sqrt(j * v_max));
     float ramp_time = a_peak / j;
     float const_accel_time = (v_max / a_peak) - ramp_time;
-    float accel_dist = a_peak * (sq(ramp_time) + (1.5f * ramp_time * const_accel_time) + (sq(const_accel_time) * 0.5));
+    float accel_dist = a_peak * (sq(ramp_time) + (1.5f * ramp_time * const_accel_time) + (sq(const_accel_time) * 0.5f));
     float required_dist = 2.f * accel_dist;
 
     if (target_dist >= required_dist) {
