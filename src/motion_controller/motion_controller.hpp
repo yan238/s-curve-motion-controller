@@ -31,6 +31,7 @@ public:
         float j;
         float start_time;
         float end_time;
+        float end_s;
     };
 
     constexpr static std::array<int, 7> jerk_phases = {1, 0, -1, 0, -1, 0, 1};
@@ -42,13 +43,14 @@ public:
     std::array<Phase, 7> phases;
     void set_phases();
 
-    int get_phase(float t);
+    int get_phase_at_t(float t);
+    int get_phase_at_s(float s);
 
     float get_a_at_t(float t);
     float get_v_at_t(float t);
     float get_s_at_t(float t);
 
-    float get_t_at_s(float t);
+    float get_t_at_s(float s);
 
 public:
     MotionController(MovementParameters movement_parameters);
