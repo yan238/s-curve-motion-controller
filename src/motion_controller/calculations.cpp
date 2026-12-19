@@ -1,5 +1,3 @@
-#pragma once
-
 #include "motion_controller.hpp"
 
 #include <complex>
@@ -48,7 +46,7 @@ void MotionController::set_motion_timings() {
 }
 
 void MotionController::set_phases() {
-    phases[0] = {0, 0, 0, jerk_phases[0] * movement_parameters.j, 0};
+    phases[0] = {.start_s = 0, .start_v = 0, .start_a = 0, .j = jerk_phases[0] * movement_parameters.j, .start_time = 0};
 
     for (int i = 1; i < 7; ++i) {
         Phase& phase = phases[i];
@@ -57,33 +55,41 @@ void MotionController::set_phases() {
         phase.start_time = last_phase.start_time + time_phases[i - 1];
         last_phase.end_time = phase.start_time;
 
-        phase.s0 = get_s_at_t_phase(i - 1, phase.start_time);
-        phase.v0 = get_v_at_t_phase(i - 1, phase.start_time);
-        phase.a0 = get_a_at_t_phase(i - 1, phase.start_time);
+        phase.start_s = get_s_at_t_phase(i - 1, phase.start_time);
+        phase.start_v = get_v_at_t_phase(i - 1, phase.start_time);
+        phase.start_a = get_a_at_t_phase(i - 1, phase.start_time);
         phase.j = jerk_phases[i] * movement_parameters.j;
 
-        last_phase.end_s = phase.s0;
+        last_phase.end_s = phase.start_s;
+        last_phase.end_v = phase.start_v;
     }
     phases[6].end_time = motion_timings.total;
     phases[6].end_s = movement_parameters.target_dist;
+    phases[6].end_v = 0;
 }
 
-float MotionController::get_a_at_t_phase(int i, float t) {
+float MotionController::get_a_at_t_phase(int i, float t, bool use_local_t) {
     const Phase& p = phases[i];
-    t = t - p.start_time;
-    return p.a0 + (p.j * t);
+    if (not use_local_t) {
+        t = t - p.start_time;
+    }
+    return p.start_a + (p.j * t);
 }
 
-float MotionController::get_v_at_t_phase(int i, float t) {
+float MotionController::get_v_at_t_phase(int i, float t, bool use_local_t) {
     const Phase& p = phases[i];
-    t = t - p.start_time;
-    return p.v0 + (p.a0 * t) + (p.j * sq(t) * 0.5f);
+    if (not use_local_t) {
+        t = t - p.start_time;
+    }
+    return p.start_v + (p.start_a * t) + (p.j * sq(t) * 0.5f);
 }
 
-float MotionController::get_s_at_t_phase(int i, float t) {
+float MotionController::get_s_at_t_phase(int i, float t, bool use_local_t) {
     const Phase& p = phases[i];
-    t = t - p.start_time;
-    return p.s0 + (p.v0 * t) + (p.a0 * sq(t) * 0.5f) + (p.j * cb(t) * (1.f / 6.f));
+    if (not use_local_t) {
+        t = t - p.start_time;
+    }
+    return p.start_s + (p.start_v * t) + (p.start_a * sq(t) * 0.5f) + (p.j * cb(t) * (1.f / 6.f));
 }
 
 int MotionController::get_phase_at_t(float t) {
@@ -91,6 +97,9 @@ int MotionController::get_phase_at_t(float t) {
         if (t < phases[i].end_time) {
             return i;
         }
+    }
+    if (t == motion_timings.total) {
+        return 6;
     }
     return -1;
 }
@@ -100,6 +109,9 @@ int MotionController::get_phase_at_s(float s) {
         if (s < phases[i].end_s) {
             return i;
         }
+    }
+    if (s == movement_parameters.target_dist) {
+        return 6;
     }
     return -1;
 }
@@ -116,6 +128,31 @@ float MotionController::get_s_at_t(float t) {
     return get_s_at_t_phase(get_phase_at_t(t), t);
 }
 
-float MotionController::get_t_at_s(float s) {
+float MotionController::get_v_at_s(float s) {
+    int phase_i = get_phase_at_s(s);
+    const Phase& p = phases[phase_i];
 
+    if (s <= p.start_s) {
+        return p.start_v;
+    }
+    if (s >= p.end_s) {
+        return p.end_v;
+    }
+
+    float low_t = 0;
+    float high_t = p.end_time - p.start_time;
+
+    for (int i = 0; i < cubic_solver_iterations; ++i) {
+        float mid_t = 0.5f * (high_t + low_t);
+        float mid_s = get_s_at_t_phase(phase_i, mid_t, true);
+
+        if (mid_s < s) {
+            low_t = mid_t;
+        } else {
+            high_t = mid_t;
+        }
+    }
+
+    float final_t = 0.5f * (high_t + low_t);
+    return get_v_at_t_phase(phase_i, final_t, true);
 }

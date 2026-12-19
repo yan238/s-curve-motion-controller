@@ -25,20 +25,25 @@ public:
     void set_motion_timings();
 
     struct Phase {
-        float s0;
-        float v0;
-        float a0;
+        float start_s;
+        float end_s;
+
+        float start_v;
+        float end_v;
+
+        float start_a;
+
         float j;
+
         float start_time;
         float end_time;
-        float end_s;
     };
 
     constexpr static std::array<int, 7> jerk_phases = {1, 0, -1, 0, -1, 0, 1};
 
-    float get_a_at_t_phase(int i, float t);
-    float get_v_at_t_phase(int i, float t);
-    float get_s_at_t_phase(int i, float t);
+    float get_a_at_t_phase(int i, float t, bool use_local_t = false);
+    float get_v_at_t_phase(int i, float t, bool use_local_t = false);
+    float get_s_at_t_phase(int i, float t, bool use_local_t = false);
 
     std::array<Phase, 7> phases;
     void set_phases();
@@ -50,9 +55,10 @@ public:
     float get_v_at_t(float t);
     float get_s_at_t(float t);
 
-    float get_t_at_s(float s);
+    int cubic_solver_iterations;
+    float get_v_at_s(float s);
 
 public:
-    MotionController(MovementParameters movement_parameters);
+    MotionController(MovementParameters movement_parameters, int cubic_solver_iterations);
 
 };
